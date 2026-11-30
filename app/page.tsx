@@ -1,26 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import RentStory from '../components/RentStory';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
 import AuthStatus from '../components/AuthStatus';
 import ApplicationDemo from '../components/ApplicationDemo';
 import ServiceFooter from '../components/ServiceFooter';
 import './home-preview.css';
 import styles from './home.module.css';
 
-const journey = [
-  ['Upload your contract', 'Add your lease and the address of your home.'],
-  ['Enter rent details', 'Review the rent amount and your landlord’s deposit account.'],
-  ['Submit for review', 'Send your application and follow its progress in your dashboard.'],
-  ['Track the next step', 'See review updates and simulated payment and transfer statuses.'],
-];
-
 export default function Home() {
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const motionRoot = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!menu) return;
     const close = (event: KeyboardEvent) => {
@@ -29,19 +21,8 @@ export default function Home() {
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [menu]);
-  useEffect(() => {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // Content stays visible even before hydration or when observation is unavailable.
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add(styles.entered);
-      observer.unobserve(entry.target);
-    }), { threshold: 0.12 });
-    motionRoot.current?.querySelectorAll('[data-home-reveal]').forEach(item => observer.observe(item));
-    return () => observer.disconnect();
-  }, []);
   const closeMenu = () => setMenu(false);
-  return <main className={styles.home} ref={motionRoot}>
+  return <main className={styles.home}>
     <a className={styles.skipLink} href="#home-content">Skip to content</a>
     <div className={styles.testBanner}><ShieldCheck size={15} aria-hidden="true"/> Test mode. No real payments or transfers.</div>
     <header className={styles.siteHeader}>
@@ -53,24 +34,7 @@ export default function Home() {
       </div>
       {menu && <nav id="home-mobile-navigation" className={styles.mobileLinks} aria-label="Mobile navigation"><a href="#how" onClick={closeMenu}>How it works</a><a href="#apply" onClick={closeMenu}>Try the demo</a><a href="#safe" onClick={closeMenu}>Security</a><a href="#faq" onClick={closeMenu}>FAQ</a><Link href="/profile">Manage profile</Link></nav>}
     </header>
-    <section id="home-content" className={styles.hero} aria-labelledby="home-title">
-      <div className={styles.heroInner}>
-        <div className={styles.heroCopy}>
-          <h1 id="home-title">Your rent,<br/><em>in Korea.</em></h1>
-          <p>Try paying rent by card in Korea. Apply in English, check your lease and follow your monthly rent request from your dashboard.</p>
-          <div className={styles.heroActions}><Link className={styles.primary} href="/dashboard">Start an application <ArrowRight size={18} aria-hidden="true"/></Link><a className={styles.textLink} href="#apply">Try the demo <ArrowDownRight size={18} aria-hidden="true"/></a></div>
-        </div>
-        <figure className={styles.heroArt}>
-          <Image src="/seoul-rent-keys.webp" width={960} height={960} sizes="(max-width: 760px) 92vw, (max-width: 1200px) 48vw, 600px" priority alt="A purple Seoul key tag and silver house key resting on a rent receipt."/>
-        </figure>
-      </div>
-    </section>
-    <section id="how" className={styles.journey} aria-labelledby="how-title">
-      <div className={styles.spread}>
-        <div className={styles.introduction}><h2 id="how-title">From lease<br/>to <em>review.</em></h2><a className={styles.textLink} href="#apply">See it in action <ArrowDownRight size={17} aria-hidden="true"/></a></div>
-        <ol className={styles.steps}>{journey.map(([title, description], index) => <li key={title} data-home-reveal><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol>
-      </div>
-    </section>
+    <RentStory />
     <section id="apply" className={styles.demoSection} aria-labelledby="demo-title">
       <div className={styles.spread}>
         <div className={styles.introduction}><h2 id="demo-title">Give it a<br/><em>test run.</em></h2><p>Try the application with example details. You can skip every field, including the lease upload. Nothing is sent or saved.</p><Link className={styles.textLink} href="/dashboard">Open my dashboard <ArrowRight size={17} aria-hidden="true"/></Link></div>
