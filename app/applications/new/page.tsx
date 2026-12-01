@@ -313,6 +313,7 @@ export default function NewApplication() {
         <fieldset disabled={loading || uncertain || conflict}><legend className="work-sr-only">{STEPS[step]}</legend>
           {step === 0 && <div className="step-content">
             <div className="step-heading"><FileText size={22}/><div><h2 id="application-step-title" tabIndex={-1}>Upload your lease contract</h2><p>{renewal === 'attach' ? 'Attach a current lease for this month, then check the copied dates and amount.' : 'We use the contract to check the rent amount and tenancy details.'}</p></div></div>
+            <p className="application-disclosure"><a href="/sample-lease.pdf" download>Download a sample lease (PDF)</a> to try this step. Your selected file can be saved to your private draft before submission. Use fictional details.</p>
             <label htmlFor="lease-file">Lease contract <span className="required">Required</span>
               <input name="contract" required id="lease-file" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={chooseFile} aria-invalid={invalid('file')} aria-describedby={errors.file ? 'file-error' : 'file-help'}/>
               {fieldError('file')}<small id="file-help">PDF, JPG or PNG · maximum 10 MB. Use a sample file for testing.</small>
@@ -340,7 +341,7 @@ export default function NewApplication() {
             </div>
             <label htmlFor="monthly-rent">Monthly rent (KRW) <span lang="ko" className={styles.leaseTerm}>차임 · 월세</span> <span className="required">Required</span>
               <input name="rent" required id="monthly-rent" type="text" inputMode="numeric" pattern="[0-9]+" value={rent} onChange={event => { const value=event.target.value; if (/^\d*$/.test(value)) { setRent(value); clearError('rent'); } }} aria-invalid={invalid('rent')} aria-describedby={errors.rent ? 'rent-error' : undefined}/>{fieldError('rent')}</label>
-            <div className="form-summary"><span>Service fee</span><b>To be confirmed</b><span>Rent amount for this test</span><b>{money(Number(rent) || 0)}</b></div>
+            <div className="form-summary"><span>Test service fee</span><b>₩0</b><span>Rent amount for this test</span><b>{money(Number(rent) || 0)}</b></div>
           </div>}
           {step === 2 && <div className="step-content">
             <div className="step-heading"><div><h2 id="application-step-title" tabIndex={-1}>Add the landlord’s deposit account</h2><p>{renewal ? 'Confirm the bank and enter the landlord’s account number from your lease.' : 'These details are for review only. No transfer will be sent.'}</p></div></div>
@@ -361,12 +362,13 @@ export default function NewApplication() {
               <div><dt>Lease dates</dt><dd>{contractStart} – {contractEnd}</dd></div>
               <div><dt>Rent month and due date</dt><dd>{rentMonth} · Due {dueDate}</dd></div>
               <div><dt>Monthly rent</dt><dd>{money(Number(rent))}</dd></div>
-              <div><dt>Service fee</dt><dd>To be confirmed</dd></div>
+              <div><dt>Test service fee</dt><dd>₩0</dd></div>
+              <div><dt>Charged today</dt><dd>₩0</dd></div>
               <div><dt>Landlord</dt><dd>{landlordName}</dd></div>
               <div><dt>Deposit account</dt><dd>{bankLabel(bank)} · {maskAccount(account)}<button type="button" className="review-edit" onClick={()=>goToStep(2)}>Edit deposit account</button></dd></div>
             </dl>
             <p className="application-disclosure">By submitting, you send these details and the contract to Divercity Pay for a test review. No payment or transfer is made.</p>
-            <p className="application-disclosure"><Link href="/terms" target="_blank" rel="noopener noreferrer">Terms of use</Link> · <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link></p>
+            <p className="application-disclosure"><Link href="/terms" target="_blank" rel="noopener noreferrer">Terms of use</Link> · <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link> · <Link href="/fees#cancellations" target="_blank" rel="noopener noreferrer">Fees, cancellations and refunds</Link></p>
             <label className="review-confirm"><input id="review-confirmation" type="checkbox" checked={reviewConfirmed} onChange={event => { setReviewConfirmed(event.target.checked); setMessage(''); }}/><span>I agree to the Terms of use and confirm these details for test review.</span></label>
           </div>}
         </fieldset>

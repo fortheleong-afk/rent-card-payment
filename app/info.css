@@ -27,3 +27,9 @@
   .contact-grid { grid-template-columns: 1fr; }
   .info-header .nav { width: calc(100% - 36px); }
 }
+
+.info-row[id] { scroll-margin-top: 24px; }
+.info-row p + p, .fee-korean p { margin-top: 12px; }
+.info-row a, .fee-korean a { color: var(--brand-link); text-decoration: underline; text-underline-offset: .2em; }
+.fee-korean { margin-top: 20px; color: var(--brand-secondary); line-height: 1.7; }
+.fee-korean summary { cursor: pointer; padding-block: 10px; color: var(--ink); font-weight: 700; }

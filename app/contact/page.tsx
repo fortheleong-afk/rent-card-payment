@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import AuthStatus from '../../components/AuthStatus';
 import ServiceFooter from '../../components/ServiceFooter';
 import { ArrowLeft, Mail, MessageCircle } from 'lucide-react';
 
 export default function ContactPage() {
   return <main className="info-page">
-    <header className="info-header"><div className="nav"><Link href="/" className="brand"><span className="logo">D</span><span>Divercity<span>Pay</span></span></Link><Link href="/login" className="login">Log in</Link></div></header>
+    <header className="info-header"><div className="nav"><Link href="/" className="brand"><span className="logo">D</span><span>Divercity<span>Pay</span></span></Link><AuthStatus/></div></header>
     <section className="info-main">
       <Link href="/" className="info-back"><ArrowLeft size={14}/> Back to home</Link>
       <div className="info-kicker">CONTACT</div><h1>We are here<br/>to help.</h1>

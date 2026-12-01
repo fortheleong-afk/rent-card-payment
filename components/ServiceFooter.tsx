@@ -5,7 +5,7 @@ export default function ServiceFooter() {
   return <footer className="service-footer" aria-label="Service and company information">
     <div className="wrap">
       <div className="service-footer-top"><Link href="/" className="brand"><span className="logo">D</span><span>Divercity<span>Pay</span></span></Link>
-        <nav aria-label="Legal and support"><Link href="/terms">Terms of use · 이용약관</Link><Link href="/privacy"><strong>Privacy policy · 개인정보 처리방침</strong></Link><Link href="/fees">Fees</Link><Link href="/contact">Contact</Link></nav>
+        <nav aria-label="Legal and support"><Link href="/terms">Terms of use · 이용약관</Link><Link href="/privacy"><strong>Privacy policy · 개인정보 처리방침</strong></Link><Link href="/fees">Fees &amp; refunds · 수수료·환불</Link><Link href="/contact">Contact</Link></nav>
       </div>
       <dl className="service-company">
         <div><dt>Operator · 상호</dt><dd>{info.company}</dd></div>

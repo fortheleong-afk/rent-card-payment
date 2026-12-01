@@ -44,7 +44,7 @@ export default function Home() {
     <section id="safe" className={styles.security} aria-labelledby="security-title">
       <div className={styles.spread}>
         <div className={styles.introduction}><ShieldCheck size={32} aria-hidden="true"/><h2 id="security-title">Who can see<br/>your <em>lease?</em></h2><Link className={styles.textLink} href="/privacy">Read our privacy policy <ArrowRight size={17} aria-hidden="true"/></Link></div>
-        <dl><div><dt>You and authorized reviewers</dt><dd>Contracts submitted through your dashboard are stored privately and opened through temporary links.</dd></div><div><dt>Your review history, in one place</dt><dd>Open an application to see what you submitted, how the review is going and what to do next.</dd></div><div><dt>Payments are simulated</dt><dd>Submitting a test application does not charge your card or transfer money to your landlord.</dd></div></dl>
+        <dl><div><dt>You and authorized reviewers</dt><dd>Contracts are stored privately. File links expire after five minutes. Keep a link private because anyone who has it can use it until it expires.</dd></div><div><dt>Your review history, in one place</dt><dd>Open an application to see what you submitted, how the review is going and what to do next.</dd></div><div><dt>Payments are simulated</dt><dd>Submitting a test application does not charge your card or transfer money to your landlord.</dd></div></dl>
       </div>
     </section>
     <section id="faq" className={`${styles.spread} ${styles.faq}`} aria-labelledby="faq-title">
@@ -54,7 +54,7 @@ export default function Home() {
         <details><summary>Does the landlord need to sign up?</summary><p>The test flow uses the account details entered by the tenant. Requirements for a live service will be confirmed with our financial partners.</p></details>
         <details><summary>Does the homepage demo save my details?</summary><p>No. This walkthrough does not upload files or save an application. To submit a test application for review, sign in and start from your dashboard.</p></details>
         <details><summary>Where is my submitted contract stored?</summary><p>Contracts submitted through your dashboard are stored privately and can be opened by you and authorized admins using temporary links.</p></details>
-        <details><summary>Can I cancel an application?</summary><p>You can cancel an application from its detail page while it is awaiting review.</p></details>
+        <details><summary>Can I cancel an application?</summary><p>You can cancel while your application is under review or changes have been requested. <Link href="/fees#cancellations">See cancellation and refund details</Link>.</p></details>
       </div>
     </section>
     <ServiceFooter />
