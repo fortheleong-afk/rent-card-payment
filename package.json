@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint app components lib --ext .ts,.tsx",
-    "test:core": "node scripts/check-core.cjs",
+    "test:core": "node scripts/check-core.cjs && node scripts/check-reconciliation-contracts.cjs",
     "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
     "theme:build": "npm run astryx -- theme build components/ui/divercity-theme.ts --out components/ui/divercity-theme.built.css",
     "theme:check": "npm run theme:build -- --check"
@@ -20,8 +20,10 @@
     "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.468.0",
     "next": "15.5.29",
+    "pdf-lib": "1.17.1",
     "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react-dom": "19.2.9",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.16",

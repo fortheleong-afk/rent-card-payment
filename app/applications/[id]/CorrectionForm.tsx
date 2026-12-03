@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import FormField from '../../../components/FormField';
 import { BANK_OPTIONS, validateApplicationStep } from '../../../lib/application-validation';
-import { checkLeaseFile, leaseObjectPath } from '../../../lib/contracts';
+import { checkLeaseFile, leaseObjectPath, uploadCheckedLease, checkStoredLease, LeaseVerificationError } from '../../../lib/contracts';
 import { reportOperationError } from '../../../lib/operation-errors';
 import { supabase } from '../../../lib/supabase';
 
@@ -20,6 +20,7 @@ type EditableApplication = {
   landlord_bank: string | null;
   landlord_account_last4: string | null;
   contract_file_path: string | null;
+  contract_file_name: string | null;
 };
 
 export default function CorrectionForm({ row, onSaved }: { row: EditableApplication; onSaved: () => Promise<void> }) {
@@ -63,8 +64,9 @@ export default function CorrectionForm({ row, onSaved }: { row: EditableApplicat
         const { data } = await supabase.auth.getUser();
         if (!data.user) throw new Error('Sign in to update your application.');
         path = await leaseObjectPath(data.user.id, row.id, replacement);
-        const { error } = await supabase.storage.from('contract-documents').upload(path, replacement, { contentType: replacement.type, upsert: false });
-        if (error && !/already exists|duplicate/i.test(error.message)) throw error;
+        await uploadCheckedLease(path, replacement);
+      } else if (row.contract_file_path) {
+        await checkStoredLease(row.contract_file_path, row.contract_file_name || row.contract_file_path.split('/').pop()!);
       }
       const { data, error } = await supabase.rpc('resubmit_application', {
         p_id: row.id, p_revision: row.revision, p_address: payload.address, p_start: payload.contractStart,
@@ -77,7 +79,7 @@ export default function CorrectionForm({ row, onSaved }: { row: EditableApplicat
       await onSaved();
     } catch (error) {
       reportOperationError('submit_application');
-      setMessage(error && typeof error === 'object' && 'code' in error && error.code === '22023'
+      setMessage(error instanceof LeaseVerificationError ? error.message : error && typeof error === 'object' && 'code' in error && error.code === '22023'
         ? String('message' in error ? error.message : '') : 'The submission could not be confirmed. Refresh the application before retrying.');
     } finally {
       inFlight.current = false;

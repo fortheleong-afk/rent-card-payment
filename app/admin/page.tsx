@@ -47,6 +47,7 @@ export default function Admin(){
  },[authorized,load]);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search),q=params.get('queue'),order=params.get('sort');
+  if(params.get('q'))setSearch((params.get('q')||'').slice(0,160));
   if(queues.some(([id])=>id===q))setFilter(q!);
   if(order&&['priority','newest','oldest'].includes(order))setSort(order);
  },[]);

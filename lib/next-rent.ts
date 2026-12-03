@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import type { ApplicationDraft } from './application-drafts';
-import { checkLeaseFile, leaseObjectPath } from './contracts';
+import { checkLeaseFile, leaseObjectPath, uploadCheckedLease } from './contracts';
 import { sameProperty, renewalSchedule } from './rent-period';
 
 export async function existingRentApplication(userId: string, address: string, month: string, activeOnly = false) {
@@ -35,8 +35,8 @@ async function copyLease(userId: string, draftId: string, path: string, name: st
   const file = new File([download.data], name, {type: download.data.type.split(';')[0].trim().toLowerCase()});
   if (await checkLeaseFile(file)) return null;
   const destination = await leaseObjectPath(userId, draftId, file);
-  const upload = await bucket.upload(destination, file, {contentType: file.type, upsert: false});
-  if (upload.error && !/already exists|duplicate/i.test(upload.error.message)) return null;
+  try { await uploadCheckedLease(destination, file); }
+  catch { return null; }
   return destination;
 }
 

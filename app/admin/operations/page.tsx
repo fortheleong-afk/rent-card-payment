@@ -1,5 +1,6 @@
 'use client';
 
+import Reconciliation from './Reconciliation';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
@@ -96,6 +97,7 @@ export default function OperationsPage() {
             <div><dt>비공개 계약서 저장량</dt><dd>{(summary.contract_bytes/(1024*1024)).toFixed(1)} MB · {summary.contract_files}개</dd></div>
           </dl>
         </section>
+        <Reconciliation/>
         <section className="work-sheet" aria-labelledby="access-heading">
           <h2 id="access-heading">최근 자료 접근 이력</h2>
           {summary.last_contract_access.length ? <ol className="work-timeline">

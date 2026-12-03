@@ -13,7 +13,7 @@ import styles from './application.module.css';
 import LeaseReference from './LeaseReference';
 import { existingRentApplication } from '../../../lib/next-rent';
 import { TestNotice } from '../../../components/WorkflowStatus';
-import { checkLeaseFile,createContractLink,leaseObjectPath } from '../../../lib/contracts';
+import { checkLeaseFile,createContractLink,leaseObjectPath, uploadCheckedLease, checkStoredLease, LeaseVerificationError } from '../../../lib/contracts';
 import { TERMS_VERSION } from '../../../lib/terms-version';
 import { reportOperationError } from '../../../lib/operation-errors';
 import { APPLICATION_STEPS as STEPS,BANK_OPTIONS,FIELD_IDS,bankLabel,validateApplicationStep,type ApplicationField } from '../../../lib/application-validation';
@@ -108,7 +108,8 @@ export default function NewApplication() {
       const d=serverDraft.current;if(!d)throw new Error('Restore your saved application first.');
       if(d.state!=='editing')throw new Error('Check your submission result before editing.');
       const current=snapshot.current;const signature=draftSignature(current.payload,current.step,current.file);
-      if(!prepare&&signature===lastSaved.current)return d;
+      const newSelection = current.file instanceof File && current.file !== attempt.current?.file;
+      if(!prepare && !newSelection && signature===lastSaved.current)return d;
       setSaving(true);setSaveError('');
       try{
         let path:string|null=null;
@@ -120,12 +121,14 @@ export default function NewApplication() {
             }
             const pending=attempt.current;
             if(!pending.uploaded){
-              const uploaded=await supabase.storage.from('contract-documents').upload(pending.path,current.file,{contentType:current.file.type,upsert:false});
-              if(uploaded.error&&!/already exists|duplicate/i.test(uploaded.error.message))throw uploaded.error;
+              await uploadCheckedLease(pending.path,current.file);
               pending.uploaded=true;
             }
             path=pending.path;
-          }else path=current.file.path;
+          }else {
+            path=current.file.path;
+            if(prepare)await checkStoredLease(path,current.file.name);
+          }
         }
         const {rentMonth,dueDate,...payload}=current.payload;
         const {data,error}=await supabase.rpc('save_draft_with_schedule',{p_id:d.id,p_revision:d.revision,p_payload:payload,p_step:current.step,p_file_path:path,p_file_name:current.file?.name??null,p_prepare:prepare,p_month:/^\d{4}-(0[1-9]|1[0-2])$/.test(rentMonth)&&!rentMonth.startsWith('0000')?rentMonth+'-01':null,p_due:dueDate||null});
@@ -134,7 +137,15 @@ export default function NewApplication() {
         serverDraft.current=data as ApplicationDraft;lastSaved.current=signature;
         if(active.current)setDraft(data as ApplicationDraft);
         return data as ApplicationDraft;
-      }catch(e){if(active.current)setSaveError(draftError(e));throw e;}
+      }catch(e){
+        if(active.current){
+          setSaveError(draftError(e));
+          if(e instanceof LeaseVerificationError && snapshot.current.file===current.file){
+            setUncertain(false);setStep(0);setErrors({file:e.message});setReviewConfirmed(false);
+          }
+        }
+        throw e;
+      }
       finally{if(active.current)setSaving(false);}
     });
     saveQueue.current=task.catch(()=>undefined);return task;
