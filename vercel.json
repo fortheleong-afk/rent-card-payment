@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/operations/review-mail", "schedule": "0 0 * * *" }
+  ]
+}

@@ -51,3 +51,5 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/application_drafts.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/payment_simulator.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/operations.sql
+      - name: Restore sample application and private lease into a fresh local database
+        run: PATH="$(pg_config --bindir):$PATH" bash scripts/recovery/run.sh

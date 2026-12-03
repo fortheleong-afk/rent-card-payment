@@ -34,8 +34,12 @@ export async function GET(request: Request) {
   const apiKey = process.env.RESEND_API_KEY;
   const sender = process.env.REVIEW_MAIL_FROM;
   const site = process.env.REVIEW_MAIL_SITE_URL;
-  if (process.env.REVIEW_MAIL_ENABLED !== 'true' || !project || !key || !apiKey || !sender || !site) {
+  if (process.env.REVIEW_MAIL_ENABLED !== 'true') {
     return Response.json({ status: 'inactive' });
+  }
+  const scope = process.env.REVIEW_MAIL_SCOPE ?? 'qa';
+  if (!project || !key || !apiKey || !sender || !site || !['qa', 'all'].includes(scope)) {
+    return Response.json({ status: 'invalid_configuration' }, { status: 503 });
   }
   let origin: string;
   try {
@@ -47,7 +51,7 @@ export async function GET(request: Request) {
   }
 
   const db = createClient(project, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await db.rpc('claim_review_emails');
+  const { data, error } = await db.rpc('claim_scoped_review_emails', { p_qa_only: scope === 'qa' });
   if (error) return Response.json({ status: 'queue_unavailable' }, { status: 503 });
   let deferred = 0;
   for (const job of (data ?? []) as Job[]) {

@@ -19,7 +19,17 @@
 
 - 운영자는 `/admin/operations`에서 신규·보완 제출을 잠시 중지할 수 있다. DB에서 새 제출을 막으므로 저장해 둔 초안과 이전 신청은 조회할 수 있다. 중지 사유, 시작 시각, 담당자, 다음 안내 시각을 운영 기록에 남긴다. 재개 전에 가상 신청 한 건의 제출 기록과 알림을 확인한다.
 - 48시간 초과 미처리 건, 제출·파일 링크 오류 보고, 이메일 대기·실패, 계약서 보관량이 운영 화면에 표시된다. 외부 가동 상태 확인 도구는 개인정보를 반환하지 않는 `/api/health`를 호출하고 503을 담당자에게 알리도록 지정한다.
-- 심사 이메일을 사용하려면 발신 도메인 검증 후 `REVIEW_MAIL_FROM`, `REVIEW_MAIL_SITE_URL`, `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`을 서버 환경변수로 지정한다. 수신 가능한 QA 계정에서 확인한 뒤 `REVIEW_MAIL_ENABLED`와 DB의 `divercity_private.operating_settings.email_updates`를 활성화한다. 호스팅 플랜에 맞는 주기로 `GET /api/operations/review-mail`을 호출하고 Authorization Bearer에 `CRON_SECRET`을 사용한다. 현재 저장소에는 실행 스케줄이 지정되어 있지 않다. 발송사 접수 오류는 재시도되며 최종 실패는 운영 화면에서 확인한다. 발송사 접수 이후의 반송은 발송사 대시보드에서 확인한다. [Resend 이메일 API](https://resend.com/docs/api-reference/emails/send-email) · [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
+- Vercel은 매일 00시 UTC(한국 오전 9시대)에 `/api/operations/review-mail`을 예약 호출한다. 한 번에 최대 5건을 처리하는 시제품 일정이다. 실패한 발송은 다음 예약 또는 인증된 수동 호출 때 재시도한다.
+- QA 발송은 검증된 발신 주소, `REVIEW_MAIL_FROM`, `REVIEW_MAIL_SITE_URL`, `RESEND_API_KEY`, 서버 전용 `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`이 필요하다. 운영 마이그레이션을 적용한 뒤 SQL 편집기에서 아래 설정을 실행한다. UUID는 메일을 직접 받을 수 있는 테스트 계정의 Auth 사용자 ID로 바꾼다.
+
+  ```sql
+  update divercity_private.operating_settings
+  set email_updates = false, qa_mail_user_id = '<QA 사용자 UUID>'::uuid
+  where singleton;
+  ```
+
+- Vercel에서 `REVIEW_MAIL_SCOPE=qa`, `REVIEW_MAIL_ENABLED=true`를 설정해 배포하고 QA 계정의 신청을 심사한다. 해당 신청의 대기열 생성, 예약 처리, 발송사 접수, 실제 받은편지함의 신청 링크를 차례로 확인한다. 다른 계정의 대기 건은 QA 실행에서 시도 횟수를 소비하지 않는다.
+- 시험을 종료할 때는 `qa_mail_user_id=null`, `email_updates=false`를 함께 저장하고 Vercel 발신을 비활성화한다. 전체 회원 발송은 별도 출시 결정 후 `qa_mail_user_id=null`, `email_updates=true`, `REVIEW_MAIL_SCOPE=all`이 모두 맞을 때 시작한다. 이전 대기 메일이 있으면 먼저 발송 대상을 검토한다. [Resend 이메일 API](https://resend.com/docs/api-reference/emails/send-email) · [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
 
 ## 개인정보 보관과 삭제 요청
 
@@ -38,6 +48,9 @@
 1. 격리된 테스트 환경에 가상 신청·계약서 한 건을 만든다. 신청번호, 계약서 경로와 체크섬, 상태 이력 수, 백업 시각을 기록한다.
 2. 프로젝트의 DB 백업을 확보하고 비공개 `contract-documents`의 파일 원본을 별도 암호화 위치에 복사한다. 대상 경로와 메타데이터 목록을 함께 남긴다. DB 백업에는 Storage 원본 파일이 포함되지 않는다.
 3. 새 격리 프로젝트에 DB를 복구하고 원래 경로에 파일을 복원한다. 원본과 체크섬이 일치하는지 확인한다. 관리자와 신청자가 복구된 상세·계약서·이력을 볼 수 있는지, 다른 임차인의 접근이 거부되는지 점검한다.
+   - 샘플 회귀 검증은 PostgreSQL 서버 도구와 OpenSSL이 설치된 환경에서 `bash scripts/recovery/run.sh`로 재실행한다. GitHub 검증에서도 같은 절차를 실행한다. 임시 소켓·임시 DB에서 신청과 계약서 원본 바이트, 상태 이력, 권한, QA 대상 제한을 검사한다.
+   - 2026-12-03 운영 프로젝트 백업 화면에는 Free 플랜에서 예약 백업을 제공하지 않는다고 표시됐다. 운영 복구를 검증하려면 백업 보관 방법과 접근이 제한된 복원용 프로젝트를 지정해야 한다. DB 백업에 Storage 파일 본문은 포함되지 않으므로 파일 원본도 함께 보관한다. [Supabase 백업 범위](https://supabase.com/docs/guides/platform/backups)
+
 4. 복구 시간과 빠진 자료를 기록하고, 운영에 사용할 백업 주기와 복구 목표 시간을 정한다. [Supabase DB 백업](https://supabase.com/docs/guides/platform/backups) · [Storage 원본 복사](https://supabase.com/docs/guides/storage/management/download-objects)
 
 ## 월세 75만 원 지급 실패 연습
