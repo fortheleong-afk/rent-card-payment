@@ -1,39 +1,15 @@
-'use client';
-
 import Link from 'next/link';
 import RentStory from '../components/RentStory';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
-import AuthStatus from '../components/AuthStatus';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import PublicHeader from '../components/PublicHeader';
 import ApplicationDemo from '../components/ApplicationDemo';
 import ServiceFooter from '../components/ServiceFooter';
 import './home-preview.css';
 import styles from './home.module.css';
 
 export default function Home() {
-  const [menu, setMenu] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setMenu(false); menuButton.current?.focus(); }
-    };
-    document.addEventListener('keydown', close);
-    return () => document.removeEventListener('keydown', close);
-  }, [menu]);
-  const closeMenu = () => setMenu(false);
   return <main className={styles.home}>
-    <a className={styles.skipLink} href="#home-content">Skip to content</a>
-    <div className={styles.testBanner}><ShieldCheck size={15} aria-hidden="true"/> Test mode. No real payments or transfers.</div>
-    <header className={styles.siteHeader}>
-      <div className={styles.navigation}>
-        <Link href="/" className={styles.brand} aria-label="Divercity Pay home"><span className={styles.logo}>D</span><span>Divercity<span>Pay</span></span></Link>
-        <nav className={styles.desktopLinks} aria-label="Main navigation"><a href="#how">How it works</a><a href="#apply">Try the demo</a><a href="#faq">FAQ</a></nav>
-        <div className={styles.account}><AuthStatus /></div>
-        <button ref={menuButton} type="button" className={styles.menuButton} aria-label={menu ? 'Close navigation' : 'Open navigation'} aria-expanded={menu} aria-controls="home-mobile-navigation" onClick={() => setMenu(!menu)}>{menu ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button>
-      </div>
-      {menu && <nav id="home-mobile-navigation" className={styles.mobileLinks} aria-label="Mobile navigation"><a href="#how" onClick={closeMenu}>How it works</a><a href="#apply" onClick={closeMenu}>Try the demo</a><a href="#safe" onClick={closeMenu}>Security</a><a href="#faq" onClick={closeMenu}>FAQ</a><Link href="/profile">Manage profile</Link></nav>}
-    </header>
+    <PublicHeader skipTo="#home-content" />
     <RentStory />
     <section id="apply" className={styles.demoSection} aria-labelledby="demo-title">
       <div className={styles.spread}>

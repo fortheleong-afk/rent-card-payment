@@ -11,7 +11,7 @@ export default function Applications(){
  const [rows,setRows]=useState<Application[]>([]),[orders,setOrders]=useState<Record<string,OrderSummary>>({}),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const load=async()=>{
   setLoading(true);setError('');try{
-   const {data:s}=await supabase.auth.getSession();const user=s.session?.user;if(!user){window.location.href='/login';return;}
+   const {data:s}=await supabase.auth.getSession();const user=s.session?.user;if(!user){window.location.replace('/login?next=%2Fapplications');return;}
    const [apps,os]=await Promise.all([supabase.from('rent_applications').select('id,application_number,rent_amount,status,created_at,landlord_name').eq('user_id',user.id).order('created_at',{ascending:false}),supabase.from('payment_orders').select('application_id,payment_status,payout_status').eq('user_id',user.id)]);
    if(apps.error||os.error)throw new Error('load');setRows(apps.data??[]);setOrders(Object.fromEntries((os.data??[]).map(o=>[o.application_id,o])));
   }catch{setError('Could not load your applications. Try again.');}finally{setLoading(false);}

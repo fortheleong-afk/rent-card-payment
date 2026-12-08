@@ -141,11 +141,11 @@ export default function RentStory() {
   return <div className={story.sequence} ref={storyRef}>
     <section className={story.opener} id="home-content" aria-labelledby="home-title"><div className={styles.heroCopy}>
       <h1 id="home-title">Your rent,<br/><em>in Korea.</em></h1>
-      <p>Try paying rent by card in Korea. Apply in English, check your lease and follow your monthly rent request from your dashboard.</p>
-      <div className={styles.heroActions}><Link className={styles.primary} href="/dashboard">Start an application <ArrowRight size={18} aria-hidden="true"/></Link><a className={styles.textLink} href="#apply">Try the demo <ArrowDownRight size={18} aria-hidden="true"/></a></div>
+      <p>Explore a rent application in English, from your Korean lease to the review decision.</p>
+      <div className={styles.heroActions}><Link className={styles.primary} href="/dashboard">Open my dashboard <ArrowRight size={18} aria-hidden="true"/></Link><a className={styles.textLink} href="#apply">Try the demo <ArrowDownRight size={18} aria-hidden="true"/></a></div>
     </div></section>
     <div className={story.rail} aria-hidden="true"><div className={story.sticky}>
-      <svg className={story.drawing} viewBox="0 0 560 380" focusable="false">
+      <svg aria-hidden="true" className={story.drawing} viewBox="0 0 560 380" focusable="false">
         <defs><pattern id="rent-print-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#72478d"/></pattern></defs>
         <path d="M37 263Q4 174 101 112Q171 76 260 96Q355 120 440 85Q501 65 524 132Q555 214 479 283Q427 345 289 332Q190 325 117 315Q60 311 37 263Z" fill="#cbb2e2"/>
         <path d="M71 266q141 5 190 43t180 -8" fill="none" stroke="#93729e" strokeWidth="2" strokeDasharray="4 8"/>

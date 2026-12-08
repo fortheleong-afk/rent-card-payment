@@ -6,6 +6,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import FormField from '../../../components/FormField';
 import { supabase } from '../../../lib/supabase';
 
+function returnToAdmin() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  window.location.replace(next === '/admin/storage-cleanup' || next === '/admin/operations' ? next : '/admin');
+}
+
 export default function AdminVerificationPage() {
   const [state, setState] = useState<'loading'|'denied'|'ready'>('loading');
   const [factor, setFactor] = useState('');
@@ -29,6 +34,13 @@ export default function AdminVerificationPage() {
         if (profile?.role !== 'admin') {
           setMessage('관리자 계정으로 로그인해 주세요.');
           setState('denied');
+          return;
+        }
+        const access = await supabase.rpc('is_admin');
+        if (!active) return;
+        if (access.error) throw access.error;
+        if (access.data === true) {
+          returnToAdmin();
           return;
         }
         const { data, error } = await supabase.auth.mfa.listFactors();
@@ -76,8 +88,7 @@ export default function AdminVerificationPage() {
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor, code });
       if (error) throw error;
       setSetup(undefined);
-      const next = new URLSearchParams(window.location.search).get('next');
-      window.location.replace(next === '/admin/storage-cleanup' || next === '/admin/operations' ? next : '/admin');
+      returnToAdmin();
     } catch {
       setMessage('코드를 확인하지 못했습니다. 인증 앱의 최신 6자리 코드로 다시 시도해 주세요.');
     } finally {

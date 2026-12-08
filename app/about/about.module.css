@@ -1,0 +1,30 @@
+.guide { background:var(--paper); width:min(1120px,calc(100% - clamp(36px,8vw,112px))); margin-inline:auto; }
+.cover { display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:clamp(32px,6vw,92px); padding-block:clamp(48px,7vw,96px); }
+.kicker { margin:0 0 1.25rem; color:var(--purple-home); font-weight:750; }
+.cover h1 { font-size:clamp(2.9rem,5.8vw,5.5rem); line-height:1.02; letter-spacing:-.057em; }
+.lead,.chapter p,.entries dd,.support p { color:var(--muted-home); line-height:1.65; font-size:1rem; }
+.lead { max-width:51ch; margin:1.5rem 0; }
+.actions,.support nav { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+.statement { margin:0; padding:clamp(24px,3.8vw,54px); background:#422749; border-radius:12px; }
+.paper { background:#fff9e9; padding:clamp(20px,2.3vw,36px); border-radius:3px; box-shadow:5px 6px 0 #261b30; }
+.caption,.paper dl>div { display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; }
+.caption { margin:0; font-size:.94rem; font-weight:750; }
+.caption span { color:#5c495e; font-size:.8rem; font-weight:500; }
+.amount { margin:1.3rem 0; font:italic clamp(2.4rem,4.2vw,4rem)/1.12 Georgia,serif; letter-spacing:-.055em; }
+.paper dl { margin:0; border-block:1px dashed #ad9e9e; padding-block:.85rem; }
+.paper dl>div { padding:.35rem 0; }
+.paper dt,.paper dd,.paper>p:last-child { font-size:.9rem; line-height:1.5; }
+.paper dd { margin:0; font-weight:700; }
+.paper>p:last-child { margin:1rem 0 0; color:#514451; }
+.chapter { display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(32px,8vw,120px); padding-block:clamp(36px,5vw,72px); border-top:1px solid var(--rule); scroll-margin-top:5.5rem; }
+.chapter h2 { font-size:clamp(1.9rem,3.4vw,3rem); letter-spacing:-.045em; line-height:1.12; }
+.chapter p { max-width:42ch; margin:1rem 0 .5rem; }
+.entries { margin:0; }
+.entries>div+div { margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--rule); }
+.entries dt { font-weight:750; font-size:1.1rem; }
+.entries dd { margin:.4rem 0 0; }
+.support { padding:1.5rem 0 3.5rem; border-top:1px solid var(--rule); }
+.support p { max-width:66ch; }
+.support a { color:var(--purple-home); text-decoration:underline; }
+.support nav a { display:inline-flex; align-items:center; min-height:44px; }
+@media(max-width:760px){.cover,.chapter { grid-template-columns:minmax(0,1fr); gap:24px; }.statement { max-width:31rem; width:100%; }.cover h1 { font-size:clamp(2.6rem,9vw,4.3rem); }}

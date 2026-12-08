@@ -18,6 +18,7 @@ const money=(n:number)=>`₩${Number(n).toLocaleString('ko-KR')}`;
 const filters=[['all','All'],['active','In progress'],['complete','Completed'],['closed','Closed']] as const;
 export default function Dashboard(){
  const [name,setName]=useState(''),[profileState,setProfileState]=useState<'complete'|'incomplete'|'unknown'>('unknown');
+ const [admin,setAdmin]=useState(false);
  const [applications,setApplications]=useState<Application[]>([]),[orders,setOrders]=useState<Record<string,OrderSummary>>({});
  const [draftSummary,setDraftSummary]=useState<DraftSummary|null>(null),[draftUnavailable,setDraftUnavailable]=useState(false),[unread,setUnread]=useState<number|null>(null);
  const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[updatedAt,setUpdatedAt]=useState<Date|null>(null),[error,setError]=useState(''),[filter,setFilter]=useState('all');
@@ -27,7 +28,7 @@ export default function Dashboard(){
   try{
    const {data:s,error:authError}=await supabase.auth.getSession();if(authError)throw authError;const user=s.session?.user;if(!user){window.location.href='/login?next=%2Fdashboard';return;}
    const [profile,result,orderResult,draftResult,updateResult]=await Promise.all([
-    supabase.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle(),
+    supabase.from('profiles').select('full_name,phone,role').eq('id',user.id).maybeSingle(),
     supabase.from('rent_applications').select('id,application_number,property_address,rent_amount,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}),
     supabase.from('payment_orders').select('application_id,payment_status,payout_status').eq('user_id',user.id),
     supabase.from('application_drafts').select('state,updated_at').eq('user_id',user.id).maybeSingle(),
@@ -36,6 +37,7 @@ export default function Dashboard(){
    if(result.error)throw result.error;if(orderResult.error)throw orderResult.error;
    setDraftUnavailable(Boolean(draftResult.error));setDraftSummary(draftResult.error?null:draftResult.data);
    setUnread(updateResult.error?null:updateResult.count);
+   setAdmin(profile.data?.role==='admin');
    setName(profile.data?.full_name??'');setProfileState(profile.error?'unknown':profile.data?.full_name?.trim()&&profile.data?.phone?.trim()?'complete':'incomplete');
    setOrders(Object.fromEntries((orderResult.data??[]).map(o=>[o.application_id,o])));setApplications(result.data??[]);setUpdatedAt(new Date());
   }catch{setError('We could not refresh your application status. Check your connection and try again.');}
@@ -50,7 +52,7 @@ export default function Dashboard(){
  const signOut=async()=>{const {error:signOutError}=await supabase.auth.signOut();if(signOutError){setError('We could not sign you out. Please try again.');return;}window.location.href='/';};
  const draftCard=savedDraft&&<section className={`tenant-draft ${savedDraft.state==='submitting'?'tenant-draft-recovery':''}`} aria-labelledby="draft-title"><div><h2 id="draft-title">{savedDraft.state==='submitting'?'Check your submission result':'Continue your saved application'}</h2><p>{savedDraft.state==='submitting'?'Your last submission still needs confirmation. Check the same application before trying again.':'Your draft has not been submitted for review. Continue from your saved details and add any missing information.'}</p><small>Last saved {new Date(savedDraft.updated_at).toLocaleString('en-GB')}</small></div><Button className={styles.button} variant={!focus||savedDraft.state==='submitting'?'primary':'secondary'} href="/applications/new" label={savedDraft.state==='submitting'?'Check submission result':'Continue draft'} endContent={<ArrowRight size={16} aria-hidden="true"/>}/></section>;
  return <DashboardTheme><main className={`dashboard-page work-page ${styles.surface}`}><a className={styles.skipLink} href="#dashboard-content">Skip to dashboard content</a><AccountHeader/><div className="wrap work-main" id="dashboard-content" tabIndex={-1}>
-  <div className="work-page-heading"><div><h1>Your rent dashboard</h1><p>{name?`Welcome back, ${name}. `:''}Your status and next step, in one place.</p></div><div className="tenant-refresh"><span aria-live="polite">{refreshing?'Updating…':updatedAt?`Updated ${updatedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:''}</span><Button className={styles.button} label={refreshing?'Refreshing…':'Refresh'} variant="secondary" icon={<RefreshCw size={16} aria-hidden="true"/>} onClick={()=>void load()} isLoading={refreshing}/></div></div>
+  <div className="work-page-heading"><div><h1>Your rent dashboard</h1><p>{name?`Welcome back, ${name}. `:''}Your status and next step, in one place.</p></div><div className="tenant-refresh">{admin && <Link className="work-button" href="/admin" lang="ko">관리자 심사 화면</Link>}<span aria-live="polite">{refreshing?'Updating…':updatedAt?`Updated ${updatedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:''}</span><Button className={styles.button} label={refreshing?'Refreshing…':'Refresh'} variant="secondary" icon={<RefreshCw size={16} aria-hidden="true"/>} onClick={()=>void load()} isLoading={refreshing}/></div></div>
   <TestNotice/>
   {error&&<div className="work-error" role="alert"><p>{error}</p>{updatedAt&&<p>Showing your last loaded information. Status may have changed.</p>}<Button className={styles.button} label="Try again" onClick={()=>void load()} isLoading={refreshing}/></div>}
   {loading?<div className="work-loading" role="status">Loading your rent activity…</div>:updatedAt&&<>
@@ -66,6 +68,6 @@ export default function Dashboard(){
     <div className="tenant-list-footer"><span>{visible.length?`Showing ${Math.min(visible.length,5)} of ${visible.length} ${filter==='all'?'submitted':'matching'} applications`:'No matching applications'}</span><Link href="/applications">View full application history <ArrowRight size={15}/></Link></div></>}
    </section>
   </>}
-  <footer className="work-footer"><div><Link href="/contact">Need help?</Link><Link href="/fees">Fees</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/profile">Manage profile</Link></div><Button className={styles.button} variant="ghost" label="Sign out" clickAction={signOut}/></footer>
+  <footer className="work-footer"><div><Link href="/about">Service guide</Link><Link href="/contact">Need help?</Link><Link href="/fees">Fees</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/profile">Manage profile</Link></div><Button className={styles.button} variant="ghost" label="Sign out" clickAction={signOut}/></footer>
  </div></main></DashboardTheme>;
 }
